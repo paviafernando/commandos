@@ -46,11 +46,13 @@ export class Renderer {
   private rnd(x: number, y: number, n: number) { const v = Math.sin(x * 127.1 + y * 311.7) * 43758.5453; return Math.floor((v - Math.floor(v)) * n); }
   private build() {
     const s = this.sim, st = s.s, sig = st.terrain.join('') + st.levers.map((l) => +l.on).join('') + this.th; if (sig === this.sig || !this.img('t:ground')) return; this.sig = sig;
-    const g0 = this.img('t:ground')!, B = Math.min(32, g0.naturalHeight), L = this.layer; L.width = (st.w + 2 * M) * B; L.height = (st.h + 2 * M) * B; const c = L.getContext('2d')!; c.imageSmoothingEnabled = false;
+    const nh = (k: string, n: number) => (this.img(k)?.naturalHeight ?? 0) / n;
+    // Resolución de la capa fija: la del sprite más fino, para que sirva también con arte propio en alta.
+    const B = Math.min(48, Math.max(16, nh('t:ground', 1), nh('t:wall', 3), nh('t:road', 3), nh('t:water', 3), nh('p:door', 1))), L = this.layer; L.width = (st.w + 2 * M) * B; L.height = (st.h + 2 * M) * B; const c = L.getContext('2d')!; c.imageSmoothingEnabled = false;
     const px = (v: number) => (v + M) * B, T = (x: number, y: number) => s.t(x, y);
     const each = (f: (x: number, y: number, t: string) => void) => { for (let y = -M; y < st.h + M; y++) for (let x = -M; x < st.w + M; x++) f(x, y, T(x, y)); };
     /** n de cols x rows cuadros dentro de la hoja. */
-    const put = (k: string, cols: number, rows: number, cx: number, cy: number, x: number, y: number, w = 1, h = 1) => { const i = this.img(k); if (!i) return; const fw = i.naturalWidth / cols, fh = i.naturalHeight / rows; c.drawImage(i, cx * fw, cy * fh, fw, fh, px(x), px(y), w * B, h * B); };
+    const put = (k: string, cols: number, rows: number, cx: number, cy: number, x: number, y: number, w = 1, h = 1) => { const i = this.img(k); if (!i) return; const fw = i.naturalWidth / cols, fh = i.naturalHeight / rows; c.imageSmoothingEnabled = fw > w * B; c.drawImage(i, cx * fw, cy * fh, fw, fh, px(x), px(y), w * B, h * B); };
     /** Baldosa de 9 recortes armada por cuartos según los vecinos. */
     const nine = (k: string, x: number, y: number, same: (x: number, y: number) => boolean) => {
       const i = this.img(k); if (!i) return; const q = i.naturalWidth / 6;
@@ -93,7 +95,7 @@ export class Renderer {
     const x0 = Math.max(-M, ox / T), y0 = Math.max(-M, oy / T), x1 = Math.min(st.w + M, (ox + this.canvas.width) / T), y1 = Math.min(st.h + M, (oy + this.canvas.height) / T);
     if (x1 > x0 && y1 > y0) c.drawImage(this.layer, (x0 + M) * lb, (y0 + M) * lb, (x1 - x0) * lb, (y1 - y0) * lb, x0 * T - ox, y0 * T - oy, (x1 - x0) * T, (y1 - y0) * T);
     const sp = (k: string, cols: number, rows: number, cx: number, cy: number, x: number, y: number, w: number, a = 1, hRatio?: number) => {
-      const i = this.img(k); if (!i) return; const fw = i.naturalWidth / cols, fh = i.naturalHeight / rows, h = hRatio ?? (w * fh) / fw; if (a < 1) c.globalAlpha = a;
+      const i = this.img(k); if (!i) return; const fw = i.naturalWidth / cols, fh = i.naturalHeight / rows, h = hRatio ?? (w * fh) / fw; if (a < 1) c.globalAlpha = a; c.imageSmoothingEnabled = fw > w * T;
       c.drawImage(i, Math.floor(cx) * fw, Math.floor(cy) * fh, fw, fh, Math.round(x * T - ox), Math.round(y * T - oy), Math.round(w * T), Math.round(h * T)); if (a < 1) c.globalAlpha = 1;
     };
     const wob = Math.sin(this.time * 5);

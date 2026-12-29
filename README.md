@@ -46,4 +46,4 @@ Para sumar una misión: agregá el mapa en `missions.ts`, los textos `m6` y `m6d
 
 ## Arte 3D (en curso)
 
-La misión 1 en modo Comando usa vista en diagonal (`src/renderIso.ts`) con arte generado con IA. Las demás misiones y el Modo Princesa siguen con el arte pixelado.
+El modo Comando usa vista en diagonal (`src/renderIso.ts`) con arte generado con IA. El Modo Princesa sigue con el arte pixelado.

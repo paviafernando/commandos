@@ -3,8 +3,9 @@ export const CHARS = ['boina', 'buzo', 'artificiero', 'conductor', 'boina_x', 'b
 export const TILES = ['ground', 'deco', 'road', 'water', 'water_deco', 'wall', 'floor', 'lowwall', 'trees'] as const;
 export const PROPS = ['hide', 'barrel', 'rock', 'pot', 'door', 'barricade', 'lever', 'bars', 'house', 'flag', 'gem', 'chest', 'artifact', 'decoy', 'net', 'smokebomb', 'vehicle', 'boat', 'castle', 'plaza'] as const;
 export const FX = ['smoke', 'ring', 'spark', 'splash', 'shadow', 'emotes', 'cell_green', 'cell_yellow', 'cell_red', 'cell_blue', 'cell_white', 'select', 'arrow'] as const;
-/** Arte 3D en diagonal (por ahora, misión 1 en la estética normal). */
-export const ISO = ['boina', 'guardia', 'perro', 'grass', 'dirt', 'wall', 'sandbag', 'pine', 'tree', 'bush', 'barrel', 'rock', 'cage', 'flag', 'medal', 'clock', 'crates', 'ic_alert', 'ic_question', 'ic_sleep', 'ic_note', 'ic_arrow', 'ic_heart', 'ic_star', 'ic_sad'] as const;
+/** Arte 3D en diagonal (estética normal). */
+export const ISO = ['boina', 'guardia', 'perro', 'grass', 'dirt', 'wall', 'sandbag', 'pine', 'tree', 'bush', 'barrel', 'rock', 'cage', 'flag', 'medal', 'clock', 'crates', 'ic_alert', 'ic_question', 'ic_sleep', 'ic_note', 'ic_arrow', 'ic_heart', 'ic_star', 'ic_sad',
+  'buzo', 'artificiero', 'conductor', 'jefe', 'aliado1', 'aliado2', 'aliado3', 'door', 'barricade', 'lever0', 'lever1', 'boat', 'house', 'net', 'cloud', 'bomb', 'jeepf', 'jeepb', 'reeds', 'water', 'road', 'stone', 'sand', 'shore'] as const;
 export type Img = HTMLImageElement;
 type Pack = Record<string, Img>;
 const packs: Partial<Record<Theme, Promise<Pack>>> = {}; const ready: Partial<Record<Theme, Pack>> = {};

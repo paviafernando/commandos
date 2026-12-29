@@ -123,11 +123,53 @@ for n, im in zip(['alert', 'question', 'sleep', 'note', 'arrow', 'heart', 'star'
     k = 128 / max(im.width, im.height)
     save(im.resize((round(im.width * k), round(im.height * k)), Image.LANCZOS), 'ic_' + n)
 
+# ---------- resto del escuadrón ----------
+def hero(name, mirror_walk=()):
+    walk = figures(f'{name}_caminar', 4, 2); pose = figures(f'{name}_poses', 4, 2)
+    kp = STAND / pose[0].height
+    kw = STAND * .98 / float(np.median([w.height for w in walk[:4]]))
+    W = lambda i: (walk[i], kw); P = lambda i: (pose[i], kp)
+    atlas(name, [
+        [P(0), W(0), W(1), W(2), W(3), P(1), P(2), P(3)],
+        [P(4), W(4), W(5), W(6), W(7), P(5), P(6), P(7)],
+    ])
+    face(name, walk[0], head_box(walk[0], .27))
+
+def head_box(im, side):
+    a = np.asarray(im.getchannel('A'))[: int(im.height * .12)]
+    xs = np.where((a > 128).any(0))[0]
+    return ((xs[0] + xs[-1]) / 2 / im.width, 0, side)
+
+for n in ('artificiero', 'buzo', 'conductor'):
+    hero(n)
+
+c = figures('jefe', 4, 2); kc = STAND / c[0].height
+C = lambda i: (c[i], kc)
+CM = lambda i: (c[i].transpose(Image.FLIP_LEFT_RIGHT), kc)
+atlas('jefe', [
+    [C(0), C(1), C(0), CM(2), C(0), C(0), C(3), C(7)],
+    [C(4), C(5), C(4), C(6), C(4), C(4), C(3), C(7)],
+])
+
+al = figures('aliados', 4, 3)
+for r, n in enumerate(['aliado1', 'aliado2', 'aliado3']):
+    f = al[r * 4: r * 4 + 4]; k = STAND / f[0].height
+    A = lambda i: (f[i], k)
+    atlas(n, [[A(0), A(1), A(0), A(1), A(0), A(0), A(0), A(0)], [A(2), A(3), A(2), A(3), A(2), A(2), A(2), A(2)]])
+    face(n, f[0], head_box(f[0], .4))
+
+# ---------- más objetos ----------
+NAMES2 = ['door', 'barricade', 'lever0', 'lever1', 'boat', 'house', 'net', 'cloud', 'bomb', 'jeepf', 'jeepb', 'reeds']
+WIDTH2 = {'door': 224, 'barricade': 208, 'lever0': 112, 'lever1': 112, 'boat': 224, 'house': 384, 'net': 176, 'cloud': 192, 'bomb': 96, 'jeepf': 288, 'jeepb': 288, 'reeds': 144}
+for n, im in zip(NAMES2, figures('objetos2', 4, 3)):
+    k = min(1, WIDTH2[n] / im.width)
+    save(im.resize((round(im.width * k), round(im.height * k)), Image.LANCZOS), n)
+
 # ---------- piso ----------
 floor = Image.open(f'{ART}/piso.jpg').convert('RGB'); fw, fh = floor.size
-def seamless(box, size):
+def seamless(box, size, src=floor):
     """Espeja el recorte en 2x2 para que se pueda repetir sin costuras."""
-    t = floor.crop(box).resize((size // 2, size // 2), Image.LANCZOS); o = Image.new('RGB', (size, size))
+    t = src.crop(box).resize((size // 2, size // 2), Image.LANCZOS); o = Image.new('RGB', (size, size))
     o.paste(t, (0, 0)); o.paste(t.transpose(Image.FLIP_LEFT_RIGHT), (size // 2, 0))
     o.paste(o.crop((0, 0, size, size // 2)).transpose(Image.FLIP_TOP_BOTTOM), (0, size // 2))
     return o
@@ -140,4 +182,16 @@ rng = np.random.default_rng(7); noise = nd.gaussian_filter(rng.standard_normal((
 alpha = np.clip((0.86 - r + 0.22 * noise) / 0.42, 0, 1) * 0.92
 dirt = dirt.convert('RGBA'); dirt.putalpha(Image.fromarray((alpha * 255).astype('uint8')))
 save(dirt, 'dirt')
+extra = Image.open(f'{ART}/pisos2.jpg').convert('RGB'); ew, eh = extra.size
+for n, (qx, qy) in {'water': (0, 0), 'road': (1, 0), 'stone': (0, 1), 'sand': (1, 1)}.items():
+    x, y = qx * ew // 2 + 6, qy * eh // 2 + 6; side = eh // 2 - 12
+    save(seamless((x, y, x + side, y + side), 1024, extra), n)
+
+def blob(src, name, seed):
+    """Mancha con borde difuminado e irregular (orillas)."""
+    t = Image.open(f'{OUT}/{src}.webp').convert('RGBA').crop((0, 0, 256, 256))
+    rn = np.random.default_rng(seed); nz = nd.gaussian_filter(rn.standard_normal((256, 256)), 9); nz /= np.abs(nz).max()
+    al_ = np.clip((0.9 - r + 0.2 * nz) / 0.3, 0, 1)
+    t.putalpha(Image.fromarray((al_ * 255).astype('uint8'))); save(t, name)
+blob('sand', 'shore', 3)
 print('listo:', ', '.join(sorted(os.listdir(OUT))))

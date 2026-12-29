@@ -2,16 +2,18 @@
 
 Todo el arte y el audio está en `public/assets/` y viaja con el juego. El audio y el arte pixelado salen de packs **CC0**; el arte 3D de la misión 1 está generado con IA (Google Gemini, no es CC0): no se descarga nada de otros sitios al jugar. El juego dibuja solo con `drawImage` (cero `fillRect`, `arc`, etc.) y no usa voces del navegador. `npm run build` lo verifica.
 
-## Vista en diagonal (misión 1, modo Comando): `assets/normal/iso/`
+## Vista en diagonal (modo Comando, las 5 misiones): `assets/normal/iso/`
 
 | Archivo | Qué es | Formato |
 |---|---|---|
-| `boina.webp`, `guardia.webp`, `perro.webp` | hoja de **8 columnas × 2 filas** (arriba de frente, abajo de espaldas, mirando a la derecha; la izquierda se espeja) | cuadro de 320×310; pies a 12 px del borde de abajo; figura de pie de 240 px |
+| `boina`, `buzo`, `artificiero`, `conductor`, `guardia`, `jefe`, `aliado1` a `aliado3`, `perro` `.webp` | hoja de **8 columnas × 2 filas** (arriba de frente, abajo de espaldas, mirando a la derecha; la izquierda se espeja) | cuadro de 320×310; pies a 12 px del borde de abajo; figura de pie de 240 px |
 | `wall`, `sandbag`, `pine`, `tree`, `bush`, `barrel`, `rock`, `cage`, `flag`, `medal`, `clock`, `crates` `.webp` | objetos sueltos, recortados al borde | 88 a 256 px de ancho |
+| `door`, `barricade`, `lever0`, `lever1`, `boat`, `house`, `net`, `cloud`, `bomb`, `jeepf`, `jeepb`, `reeds` `.webp` | más objetos (jeep de frente y de espaldas, mirando a la derecha) | 96 a 384 px de ancho |
+| `water`, `road`, `stone`, `sand`, `shore` `.webp` | río, camino, piso de fortaleza, arena y orilla | como el pasto |
 | `ic_*.webp` | iconos flotantes | hasta 128 px |
 | `grass.webp`, `dirt.webp` | pasto (cubre 8×8 celdas y se repite) y mancha de sendero | 1024×1024 y 256×256 |
 
-Columnas de las hojas: quieto, paso 1 a 4, agachado, acción, extra (frente: sorpresa o dormido; espaldas: festejo). Se generan desde las láminas de `tools/art/` con `python3 -I tools/build_iso.py`, que también reescribe los retratos `boina`, `guardia` y `mascota` (128×128). Si corrés `tools/build_assets.py`, corré después `build_iso.py`.
+Columnas de las hojas: quieto, paso 1 a 4, agachado, acción, extra (frente: sorpresa o dormido; espaldas: festejo). Se generan desde las láminas de `tools/art/` con `python3 -I tools/build_iso.py`, que también reescribe los retratos del escuadrón, los aliados, `guardia` y `mascota` (128×128). Los trajes de premio todavía no tienen versión 3D. Si corrés `tools/build_assets.py`, corré después `build_iso.py`.
 
 ## Cómo reemplazar un sprite por arte propio
 

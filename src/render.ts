@@ -9,19 +9,19 @@ import { THROW } from './sim/sim';
  * Los tamaños se expresan en celdas, así que se pueden reemplazar los PNG por otros de mayor resolución.
  */
 const M = 9; // margen de árboles alrededor del mapa
-const EMO = { question: 0, exclamation: 1, sleeps: 2, heart: 3, music: 4, faceSad: 5, star: 6, swirl: 7, faceHappy: 8, idea: 9 } as const;
+export const EMO = { question: 0, exclamation: 1, sleeps: 2, heart: 3, music: 4, faceSad: 5, star: 6, swirl: 7, faceHappy: 8, idea: 9 } as const;
 export interface View { selected: number; aim: AbilityKind | null; cursor: Cell | null; marker: Cell | null; dest: Cell | null; skins: Record<Role, string>; pet: boolean; still: boolean }
 interface Fx { img: string; frames: number; x: number; y: number; t: number; dur: number; size: number; up: number }
 interface Pop { emo: number; x: number; y: number; t: number }
 
 export class Renderer {
   ctx: CanvasRenderingContext2D; tile = 32; camX = 0; camY = 0; wide = false; free = 0;
-  private layer = document.createElement('canvas'); private sig = ''; private time = 0; private glow = new Map<number, [number, number]>();
-  private fx: Fx[] = []; private pops: Pop[] = []; private pet = { x: -99, y: 0, dir: 3 }; private snap = true;
+  private layer = document.createElement('canvas'); private sig = ''; protected time = 0; protected glow = new Map<number, [number, number]>();
+  protected fx: Fx[] = []; protected pops: Pop[] = []; private pet = { x: -99, y: 0, dir: 3 }; protected snap = true;
   constructor(public canvas: HTMLCanvasElement, public sim: Sim, public th: Theme) { this.ctx = canvas.getContext('2d')!; }
   setSim(s: Sim) { this.sim = s; this.sig = ''; this.fx = []; this.pops = []; this.glow.clear(); this.snap = true; this.pet.x = -99; }
   setTheme(t: Theme) { this.th = t; this.sig = ''; }
-  private img(k: string): Img | undefined { return pack(this.th)?.[k]; }
+  protected img(k: string): Img | undefined { return pack(this.th)?.[k]; }
 
   resize() {
     const dpr = Math.min(window.devicePixelRatio || 1, 2), w = Math.max(1, Math.round(this.canvas.clientWidth * dpr)), h = Math.max(1, Math.round(this.canvas.clientHeight * dpr));
@@ -29,7 +29,7 @@ export class Renderer {
     const { w: mw, h: mh } = this.sim.s, near = Math.max(16, Math.floor(Math.min(w / 11, h / 9) / 16) * 16), fit = Math.max(8, Math.min(w / (mw + 1), (h - Math.min(150 * dpr, h * 0.22)) / mh));
     this.tile = this.wide ? Math.min(fit, near) : near;
   }
-  toCell(px: number, py: number): Cell { const k = this.canvas.width / Math.max(1, this.canvas.clientWidth); return { x: Math.floor((px * k + this.camX) / this.tile), y: Math.floor((py * k + this.camY) / this.tile) }; }
+  toCell(px: number, py: number, _ground = false): Cell { const k = this.canvas.width / Math.max(1, this.canvas.clientWidth); return { x: Math.floor((px * k + this.camX) / this.tile), y: Math.floor((py * k + this.camY) / this.tile) }; }
   /** Centro de una celda en píxeles CSS (para ubicar carteles). */
   toScreen(x: number, y: number): Cell { const k = this.canvas.width / Math.max(1, this.canvas.clientWidth); return { x: ((x + 0.5) * this.tile - this.camX) / k, y: ((y + 0.5) * this.tile - this.camY) / k }; }
   pan(dx: number, dy: number) { const k = this.canvas.width / Math.max(1, this.canvas.clientWidth); this.camX -= dx * k; this.camY -= dy * k; this.free = 2.5; this.clampCam(); }

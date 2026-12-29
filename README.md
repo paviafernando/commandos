@@ -43,3 +43,7 @@ Para sumar una misión: agregá el mapa en `missions.ts`, los textos `m6` y `m6d
 ## PF Juegos
 
 `pf-juego.json` lo registra solo en [pf-juegos.vercel.app](https://pf-juegos.vercel.app). Con `?hub=CODE` muestra el botón 🏠 para volver al índice; `?lang=es|en|both` fija el idioma.
+
+## Arte 3D (en curso)
+
+La misión 1 en modo Comando usa vista en diagonal (`src/renderIso.ts`) con arte generado con IA. Las demás misiones y el Modo Princesa siguen con el arte pixelado.

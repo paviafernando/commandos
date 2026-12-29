@@ -1,6 +1,17 @@
 # Assets de Comando Sigilo
 
-Todo el arte y el audio está en `public/assets/`, sale de packs **CC0** y viaja con el juego: no se descarga nada de otros sitios al jugar. El juego dibuja solo con `drawImage` (cero `fillRect`, `arc`, etc.) y no usa voces del navegador. `npm run build` lo verifica.
+Todo el arte y el audio está en `public/assets/` y viaja con el juego. El audio y el arte pixelado salen de packs **CC0**; el arte 3D de la misión 1 está generado con IA (Google Gemini, no es CC0): no se descarga nada de otros sitios al jugar. El juego dibuja solo con `drawImage` (cero `fillRect`, `arc`, etc.) y no usa voces del navegador. `npm run build` lo verifica.
+
+## Vista en diagonal (misión 1, modo Comando): `assets/normal/iso/`
+
+| Archivo | Qué es | Formato |
+|---|---|---|
+| `boina.webp`, `guardia.webp`, `perro.webp` | hoja de **8 columnas × 2 filas** (arriba de frente, abajo de espaldas, mirando a la derecha; la izquierda se espeja) | cuadro de 320×310; pies a 12 px del borde de abajo; figura de pie de 240 px |
+| `wall`, `sandbag`, `pine`, `tree`, `bush`, `barrel`, `rock`, `cage`, `flag`, `medal`, `clock`, `crates` `.webp` | objetos sueltos, recortados al borde | 88 a 256 px de ancho |
+| `ic_*.webp` | iconos flotantes | hasta 128 px |
+| `grass.webp`, `dirt.webp` | pasto (cubre 8×8 celdas y se repite) y mancha de sendero | 1024×1024 y 256×256 |
+
+Columnas de las hojas: quieto, paso 1 a 4, agachado, acción, extra (frente: sorpresa o dormido; espaldas: festejo). Se generan desde las láminas de `tools/art/` con `python3 -I tools/build_iso.py`, que también reescribe los retratos `boina`, `guardia` y `mascota` (128×128). Si corrés `tools/build_assets.py`, corré después `build_iso.py`.
 
 ## Cómo reemplazar un sprite por arte propio
 

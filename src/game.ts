@@ -2,6 +2,7 @@ import { type Theme, face } from './assets';
 import { duck, sfx, voice } from './audio';
 import { type Key, esc, t, th } from './i18n';
 import { Renderer } from './render';
+import { IsoRenderer } from './renderIso';
 import { MISSIONS } from './sim/missions';
 import { ABILITIES, COOLDOWN, Sim } from './sim/sim';
 import type { AbilityKind, ActionKind, Cell, ContextAction, Difficulty, Role } from './sim/types';
@@ -41,15 +42,17 @@ export class Game {
       <div class="hud-act" id="hAct"></div>
       <button class="ib hud-zoom" data-act="zoom" aria-label="Mapa">🔍</button>
       <div class="tuto" id="tuto"></div>`;
-    this.view = new Renderer($('#cv', host) as HTMLCanvasElement, this.sim, store.d.theme as Theme); this.contrib = o.players.map(() => 0); this.current = o.player;
+    this.view = this.makeView($('#cv', host) as HTMLCanvasElement); this.contrib = o.players.map(() => 0); this.current = o.player;
     if (o.mode === 'spec') { const k = def.roles.length; this.owner = def.roles.map((_, i) => o.players.map((_, p) => p).filter((p) => p % k === i % Math.min(k, o.players.length))); this.ownerAt = def.roles.map(() => 0); this.current = this.owner[0][0] ?? 0; }
     this.bind(); this.last = performance.now(); this.loop(this.last); this.tip();
   }
+  /** La misión 1 en estética normal ya usa la vista en diagonal; el resto, la vista de arriba. */
+  private makeView(cv: HTMLCanvasElement): Renderer { const R = this.o.mission === 0 && store.d.theme === 'normal' ? IsoRenderer : Renderer; return new R(cv, this.sim, store.d.theme as Theme); }
   destroy() { cancelAnimationFrame(this.raf); this.abort.abort(); this.el.innerHTML = ''; }
   restart() { this.sim = new Sim(MISSIONS[this.o.mission], this.o.diff); if (using('fast')) this.sim.boost = 1.2; this.view.setSim(this.sim); this.sel = 0; this.aim = null; this.dest = null; this.ended = false; this.step = 0; this.held = []; this.contrib = this.o.players.map(() => 0); this.hud = {}; if (this.o.mode === 'spec') { this.ownerAt.fill(0); this.current = this.owner[0][0]; } this.setPaused(false); this.tip(); }
   setPaused(p: boolean) { this.paused = p; duck(p); this.held = []; if (!p) this.last = performance.now(); }
   /** Cambió el idioma o la estética: se redibuja la interfaz sin tocar la partida. */
-  refresh() { this.hud = {}; this.view.setTheme(store.d.theme as Theme); this.el.classList.toggle('aiming', !!this.aim); }
+  refresh() { this.hud = {}; const wide = this.view.wide; this.view = this.makeView(this.view.canvas); this.view.wide = wide; this.view.setTheme(store.d.theme as Theme); this.el.classList.toggle('aiming', !!this.aim); }
   private tip() { const m = this.o.mission; if (m === 0) return; const k = ('tip' + (m + 1)) as Key; this.say(k, face(store.d.theme, skin(MISSIONS[m].roles[Math.min(m, 3)])), 12000); }
   private tipK: { k: Key; until: number } | null = null;
   private say(k: Key, _f: string, ms: number) { this.tipK = { k, until: performance.now() + ms }; }
@@ -163,11 +166,11 @@ export class Game {
     const c = this.view.canvas, sig = { signal: this.abort.signal }; const pts = new Map<number, { x: number; y: number; sx: number; sy: number; drag: boolean }>(); let pinch = 0;
     c.addEventListener('pointerdown', (e) => { const r = c.getBoundingClientRect(); pts.set(e.pointerId, { x: e.clientX, y: e.clientY, sx: e.clientX - r.left, sy: e.clientY - r.top, drag: false }); try { c.setPointerCapture(e.pointerId); } catch { /* opcional */ } if (pts.size === 2) { const [a, b] = [...pts.values()]; pinch = Math.hypot(a.x - b.x, a.y - b.y); } }, sig);
     c.addEventListener('pointermove', (e) => {
-      const p = pts.get(e.pointerId), r = c.getBoundingClientRect(); if (!p) { if (e.pointerType === 'mouse' && this.aim) this.cursor = this.view.toCell(e.clientX - r.left, e.clientY - r.top); return; }
+      const p = pts.get(e.pointerId), r = c.getBoundingClientRect(); if (!p) { if (e.pointerType === 'mouse' && this.aim) this.cursor = this.view.toCell(e.clientX - r.left, e.clientY - r.top, true); return; }
       const dx = e.clientX - p.x, dy = e.clientY - p.y; if (pts.size === 2) { p.x = e.clientX; p.y = e.clientY; p.drag = true; const [a, b] = [...pts.values()], d = Math.hypot(a.x - b.x, a.y - b.y); if (pinch && d / pinch < 0.75 && !this.view.wide) { this.zoom(); pinch = d; } else if (pinch && d / pinch > 1.3 && this.view.wide) { this.zoom(); pinch = d; } return; }
       if (!p.drag && Math.hypot(e.clientX - r.left - p.sx, e.clientY - r.top - p.sy) > 14) p.drag = true; if (p.drag) { this.view.pan(dx, dy); } p.x = e.clientX; p.y = e.clientY;
     }, sig);
-    const up = (e: PointerEvent) => { const p = pts.get(e.pointerId); pts.delete(e.pointerId); if (!p || p.drag || e.type === 'pointercancel') return; const c2 = this.view.toCell(p.sx, p.sy); if (this.aim) this.cursor = c2; this.tap(c2); };
+    const up = (e: PointerEvent) => { const p = pts.get(e.pointerId); pts.delete(e.pointerId); if (!p || p.drag || e.type === 'pointercancel') return; const c2 = this.view.toCell(p.sx, p.sy, !!this.aim); if (this.aim) this.cursor = c2; this.tap(c2); };
     c.addEventListener('pointerup', up, sig); c.addEventListener('pointercancel', up, sig);
     c.addEventListener('wheel', (e) => { e.preventDefault(); if ((e.deltaY > 0) !== this.view.wide) this.zoom(); }, { passive: false, signal: this.abort.signal }); c.addEventListener('contextmenu', (e) => { e.preventDefault(); this.cancelAim(); }, sig);
     this.el.addEventListener('click', this.click, sig);
@@ -179,9 +182,10 @@ export class Game {
   // ---------- interfaz ----------
   private put(id: string, html: string) { if (this.hud[id] === html) return; this.hud[id] = html; const e = this.el.querySelector<HTMLElement>('#' + id); if (e) { e.innerHTML = html; e.classList.toggle('empty', !html); } }
   private paint() {
-    const s = this.sim.s, thm = store.d.theme, P = `/assets/${thm}/props/`; const spr = (n: string, frames = 1) => `<i class="spr${frames > 1 ? ' f' + frames : ''}" style="background-image:url(${P}${n}.png)"></i>`;
+    const s = this.sim.s, thm = store.d.theme, P = `/assets/${thm}/props/`; const iso: Record<string, string> = this.view instanceof IsoRenderer ? { gem: 'medal', decoy: 'clock', flag: 'flag' } : {};
+    const spr = (n: string, frames = 1) => `<i class="spr${frames > 1 ? ' f' + frames : ''}${iso[n] ? ' art' : ''}" style="background-image:url(${iso[n] ? `/assets/normal/iso/${iso[n]}.webp` : `${P}${n}.png`})"></i>`;
     this.put('hLives', this.sim.cfg.hearts > 9 ? '❤️ ∞' : '❤️'.repeat(Math.max(0, s.hearts)) || '💔'); this.put('hGems', `${spr('gem')} ${s.gems.filter((g) => g.got).length}/${s.gems.length}`); this.put('hTime', `⏱ ${mmss(s.time)}`);
-    this.put('hObj', this.sim.objectives.map((o, i) => `<span class="ob${s.objectives[i] ? ' ok' : ''}">${o.kind === 'rescue' ? `<img src="${face(thm, o.ally!)}" alt="${esc(t(o.ally as Key))}">` : o.kind === 'artifact' ? spr('artifact') : spr('flag', 4)}</span>`).join(''));
+    this.put('hObj', this.sim.objectives.map((o, i) => `<span class="ob${s.objectives[i] ? ' ok' : ''}">${o.kind === 'rescue' ? `<img src="${face(thm, o.ally!)}" alt="${esc(t(o.ally as Key))}">` : o.kind === 'artifact' ? spr('artifact') : this.view instanceof IsoRenderer ? spr('flag') : spr('flag', 4)}</span>`).join(''));
     const multi = this.o.players.length > 1; this.put('hTurn', multi ? `<img src="${face(thm, this.o.players[this.current].av)}" alt=""><b>${esc(t('turnOf', this.o.players[this.current].name))}</b>` : '');
     const sk = this.skins(); this.put('hSquad', s.specs.length > 1 || true ? s.specs.map((p, i) => `<button class="sq${i === this.sel ? ' on' : ''}${p.caughtT > 0 ? ' out' : ''}" data-act="sel" data-i="${i}" aria-label="${esc(t(p.role))}"><img src="${face(thm, sk[p.role])}" alt=""><b>${i + 1}</b>${p.inVehicle ? '<em>🚗</em>' : ''}</button>`).join('') + `<span class="sq-name">${esc(t(s.specs[this.sel].role))}</span>` : '');
     const p = s.specs[this.sel], ctx = this.sim.contexts(this.sel)[0], ab = ABILITIES[p.role].map((a, i) => { const cd = p.cd[a] ?? 0; return `<button class="ab${this.aim === a ? ' on' : ''}${cd > 0 ? ' cd' : ''}" data-act="ab" data-i="${i}">${spr(ICON[a])}<span>${esc(this.aim === a ? t('cancel') : t(a))}</span>${cd > 0 ? `<u style="height:${Math.round((cd / COOLDOWN[a]) * 20) * 5}%"></u>` : `<kbd>${i + 5}</kbd>`}</button>`; }).join('');

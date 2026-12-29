@@ -88,3 +88,6 @@ body.princess #app{background-image:url(/assets/princess/tiles/ground.png)}
 /* Tele y monitores grandes */
 @media (min-width:1500px) and (min-height:800px){html,body{font-size:22px}.crew img{width:120px;height:120px}.ib{width:60px;height:60px;font-size:28px}.seg,.chip{height:60px;font-size:22px}.sg{min-width:50px;font-size:20px}.hud-obj,.tuto,.hud-turn{top:84px}.hud-zoom{top:150px}.ob{width:56px;height:56px}.ob img{width:44px;height:44px}.sq{width:84px;height:84px}.sq.on{width:100px;height:100px}.sq b{font-size:18px;line-height:24px;width:24px}.sq-name{font-size:20px}.ab{width:112px;height:112px;font-size:18px}.ab .spr,.ab img{width:52px;height:52px}.ab.go{width:136px;height:136px;font-size:22px}.ab.go .spr,.ab.go img{width:64px;height:64px}.ab kbd{font-size:17px}.tuto{max-width:900px;font-size:22px}.tuto img{width:72px;height:72px}.body{max-width:1300px}.panel{max-width:900px}.panel.small{max-width:560px}.hd{padding-right:330px}}
 @media (prefers-reduced-motion:reduce){#toast{transition:none}}
+
+/* Arte nuevo en alta resolución: se suaviza en vez de verse pixelado. */
+.spr.art,img[src$="/normal/faces/boina.png"],img[src$="/normal/faces/guardia.png"],img[src$="/normal/faces/mascota.png"]{image-rendering:auto}

@@ -61,7 +61,7 @@ export const D = {
   fsIos: ['En iPhone: tocá Compartir y "Agregar a inicio" para jugar en pantalla completa', 'On iPhone: tap Share, then "Add to Home Screen" to play full screen'],
   zoom: ['Ver todo el mapa', 'See the whole map'], lives: ['Vidas', 'Lives'],
 
-  win: ['¡Misión cumplida!', 'Mission complete!'], fail: ['Casi, casi…', 'So close…'], failD: ['Se terminaron las vidas. ¿Probamos de nuevo?', 'No lives left. Shall we try again?'], retry: ['Otra vez', 'Try again'], nextMission: ['Próxima misión', 'Next mission'], nextPlayer: ['Ahora juega {0}', '{0} is next'], podium: ['Podio', 'Podium'], toMissions: ['Ir a misiones', 'Go to missions'],
+  win: ['¡Misión cumplida!', 'Mission complete!'], fail: ['Casi, casi…', 'So close…'], failD: ['Se terminaron las vidas. ¿Probamos de nuevo?', 'No lives left. Shall we try again?'], failP: ['Se terminaron las vidas. ¡Buen intento!', 'No lives left. Nice try!'], retry: ['Otra vez', 'Try again'], nextMission: ['Próxima misión', 'Next mission'], nextPlayer: ['Ahora juega {0}', '{0} is next'], podium: ['Podio', 'Podium'], toMissions: ['Ir a misiones', 'Go to missions'],
   st1: ['Misión cumplida', 'Mission complete'], st2: ['Cero alertas', 'Zero alerts'], st3: ['En menos de {0}', 'Under {0}'], md1: ['Fantasma: nadie sospechó', 'Ghost: nobody suspected'], md2: ['Todas las gemas', 'All the gems'], points: ['Puntos', 'Points'], time: ['Tiempo', 'Time'], newRecord: ['¡Récord!', 'New record!'], teamwork: ['Aporte de cada uno', 'What each one did'],
   unlocked: ['¡Premio nuevo!', 'New reward!'], allDone: ['¡Terminaste todas las misiones!', 'You finished every mission!'],
 

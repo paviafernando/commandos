@@ -1,0 +1,17 @@
+{
+  "id": "commandos",
+  "name": "Comando Sigilo",
+  "emoji": "🥷",
+  "color": "#4f9d4a",
+  "group": "Aventura",
+  "order": 45,
+  "desc": "Cuatro especialistas y cinco misiones: distraé a los guardias, rescatá a todos y que nadie te vea.",
+  "tags": ["🎯 5 misiones", "🤝 1 a 8 por turnos", "👑 Modo princesa", "📴 Sin internet", "🌐 Español / English"],
+  "url": "https://commandos.vercel.app",
+  "players": { "min": 1, "max": 8 },
+  "tv": "/?hub={code}",
+  "solo": "/",
+  "name_en": "Stealth Squad",
+  "desc_en": "Four specialists and five missions: distract the guards, rescue everyone and stay unseen.",
+  "tags_en": ["🎯 5 missions", "🤝 1 to 8, taking turns", "👑 Princess mode", "📴 Works offline", "🌐 Español / English"]
+}

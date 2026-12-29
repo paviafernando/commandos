@@ -1,0 +1,19 @@
+{
+  "name": "commandos",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Comando Sigilo: juego táctico de sigilo para toda la familia (PF Juegos)",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build && node tools/check-assets.mjs",
+    "preview": "vite preview",
+    "test": "vitest run"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.6",
+    "vitest": "^5.1.2"
+  }
+}

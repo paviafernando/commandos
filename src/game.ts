@@ -90,7 +90,7 @@ export class Game {
       case 'horn': sfx('decoy', 0.8); V.pop('exclamation', e.x, e.y); break;
       case 'climb': sfx('climb'); break; case 'splash': sfx('splash', 0.6); V.burst('splash', e.x, e.y); break;
       case 'board': case 'exit': sfx('lock'); break;
-      case 'caught': sfx('caught'); V.burst('smoke', e.x, e.y, 2); toast('🙈 ' + th('caught'), 2600, 'bad'); this.dest = null; if (!s.failed) this.rotate(); break;
+      case 'caught': sfx('caught'); V.burst('smoke', e.x, e.y, 2); if (!s.failed) toast('🙈 ' + th('caught'), 2600, 'bad'); this.dest = null; if (!s.failed) this.rotate(); break;
       case 'objective': if (e.id < this.sim.objectives.length - 1) { voice('objective_achieved'); toast('⭐ ' + th(this.sim.readyToLeave ? (this.sim.def.vehicleExit ? 'goCar' : 'goExit') : 'gotObjective'), 2800, 'good'); this.rotate(); } break;
       case 'deny': sfx('deny'); break;
       case 'win': this.finish(true); break; case 'fail': this.finish(false); break;
